@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>IFSI - Masterclass Sémiologie & Psychiatrie</title>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+	<style>
+		/* =========================================
+           VARIABLES & THÈME BLEU ÉPURÉ
+        ========================================= */
+		:root {
+			--bleu-sombre: #0A192F;
+			--bleu-primaire: #005A9C;
+			--bleu-neon: #4DB8FF;
+			--blanc: #FFFFFF;
+			--texte-gris: #2C3E50;
+			--succes: #27AE60;
+			--erreur: #E74C3C;
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			font-family: 'Poppins', sans-serif;
+		}
+
+		body {
+			/* Image de fond abstraite bleue et médicale */
+			background: linear-gradient(rgba(10, 25, 47, 0.85), rgba(10, 25, 47, 0.9)),
+				url('https://images.unsplash.com/photo-1551076805-e1869033e561?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+			background-size: cover;
+			color: var(--texte-gris);
+			overflow-x: hidden;
+		}
+
+		/* =========================================
+           ANIMATIONS
+        ========================================= */
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* =========================================
+           NAVIGATION
+        ========================================= */
+		header {
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(15px);
+			-webkit-backdrop-filter: blur(15px);
+			border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+			padding: 20px 40px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			position: sticky;
+			top: 0;
+			z-index: 100;
+		}
+
+		header h1 {
+			color: var(--blanc);
+			font-size: 1.5rem;
+			letter-spacing: 1px;
+		}
+
+		nav button {
+			background: transparent;
+			color: var(--blanc);
+			border: 1px solid rgba(255, 255, 255, 0.5);
+			padding: 10px 20px;
+			margin-left: 15px;
+			border-radius: 25px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		nav button:hover,
+		nav button.actif {
+			background: var(--blanc);
+			color: var(--bleu-sombre);
+			border-color: var(--blanc);
+			box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+		}
+
+		/* =========================================
+           CONTENEUR PRINCIPAL & CARTES
+        ========================================= */
+		main {
+			max-width: 1000px;
+			margin: 40px auto;
+			padding: 0 20px;
+			animation: slideUp 0.8s ease-out;
+		}
+
+		.carte {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(10px);
+			border-radius: 15px;
+			padding: 35px;
+			box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+			margin-bottom: 30px;
+			border-top: 5px solid var(--bleu-neon);
+		}
+
+		.etiquette {
+			background: var(--bleu-sombre);
+			color: var(--bleu-neon);
+			padding: 6px 15px;
+			border-radius: 20px;
+			font-size: 0.85rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			display: inline-block;
+			margin-bottom: 15px;
+		}
+
+		h2 {
+			color: var(--bleu-sombre);
+			margin-bottom: 15px;
+		}
+
+		h3 {
+			color: var(--bleu-primaire);
+			margin-top: 25px;
+			margin-bottom: 10px;
+		}
+
+		p {
+			margin-bottom: 15px;
+			line-height: 1.7;
+		}
+
+		ul {
+			margin-left: 20px;
+			margin-bottom: 20px;
+			line-height: 1.7;
+		}
+
+		/* =========================================
+           SECTION QUIZZ DYNAMIQUE
+        ========================================= */
+		.quiz-container {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+		}
+
+		.quiz-option {
+			background: #F5F7FA;
+			border: 2px solid #E2E8F0;
+			padding: 15px 20px;
+			border-radius: 10px;
+			font-size: 1rem;
+			color: var(--texte-gris);
+			cursor: pointer;
+			text-align: left;
+			transition: all 0.2s ease;
+		}
+
+		.quiz-option:hover {
+			background: #EDF2F7;
+			border-color: var(--bleu-neon);
+		}
+
+		.quiz-option.correct {
+			background: #D4EDDA;
+			border-color: var(--succes);
+			color: #155724;
+			font-weight: 600;
+		}
+
+		.quiz-option.incorrect {
+			background: #F8D7DA;
+			border-color: var(--erreur);
+			color: #721C24;
+		}
+
+		.quiz-option:disabled {
+			cursor: not-allowed;
+		}
+
+		.quiz-explication {
+			margin-top: 20px;
+			padding: 20px;
+			background: #E6F4FF;
+			border-left: 5px solid var(--bleu-primaire);
+			border-radius: 8px;
+			display: none;
+			animation: fadeIn 0.5s ease-out;
+		}
+
+		.btn-suivant {
+			background: var(--bleu-sombre);
+			color: var(--blanc);
+			border: none;
+			padding: 12px 25px;
+			font-size: 1.1rem;
+			border-radius: 8px;
+			cursor: pointer;
+			margin-top: 20px;
+			display: none;
+			/* Affiché uniquement après réponse */
+			transition: 0.3s;
+		}
+
+		.btn-suivant:hover {
+			background: var(--bleu-primaire);
+		}
+
+		#score-final {
+			text-align: center;
+			font-size: 1.5rem;
+			color: var(--bleu-sombre);
+			font-weight: bold;
+			display: none;
+		}
+
+		/* =========================================
+           SECTION RESSOURCES & REFERENCES
+        ========================================= */
+		.ref-box {
+			background: #F8F9FA;
+			border: 1px solid #E9ECEF;
+			padding: 15px;
+			border-radius: 8px;
+			margin-bottom: 15px;
+			border-left: 4px solid var(--bleu-primaire);
+		}
+
+		.ref-box strong {
+			color: var(--bleu-sombre);
+		}
+	</style>
+</head>
+
+<body>
+
+	<header>
+		<h1>🎓 Révisions IFSI : UE 2.6</h1>
+		<nav>
+			<button id="btn-tips" class="actif" onclick="afficherSection('tips')">💡 Astuces & Ressources</button>
+			<button id="btn-quizz" onclick="afficherSection('quizz'); lancerQuiz();">🎯 Lancer le Quiz</button>
+		</nav>
+	</header>
+
+	<main>
+		<section id="tips">
+			<div class="carte">
+				<span class="etiquette">Méthodologie</span>
+				<h2>Tips pour réussir l'UE Sémiologie 🧠</h2>
+				<p>La psychiatrie et la psychopathologie peuvent sembler abstraites. Voici les clés pour valider vos partiels
+					sans apprendre bêtement par cœur :</p>
+
+				<h3>1. Maîtrisez le vocabulaire sémiologique</h3>
+				<p>Ne confondez jamais une <strong>illusion</strong> (déformation d'un objet réel) avec une
+					<strong>hallucination</strong> (perception sans objet). Apprenez à décomposer les mots :
+					<em>A-pragmatisme</em> (absence d'action), <em>A-nosognosie</em> (absence de conscience de la maladie).</p>
+
+				<h3>2. Comprenez la triade de la Schizophrénie</h3>
+				<p>Ne mélangez pas les 3 syndromes. Pensez en termes de bilan : <strong>Positif</strong> (ce qui s'ajoute :
+					délires, voix), <strong>Négatif</strong> (ce qui s'éteint : retrait, froideur, apragmatisme) et
+					<strong>Désorganisation</strong> (le court-circuit : discordance, barrages).</p>
+
+				<h3>3. La posture soignante est toujours la réponse</h3>
+				<p>Dans les cas cliniques, la réponse attendue de l'IDE n'est jamais le "forcing moral" ou la prescription.
+					Cherchez toujours les réponses incluant l'<strong>écoute empathique</strong>, la
+					<strong>psychoéducation</strong>, l'évaluation du risque suicidaire (RUD) et le cadre rassurant.</p>
+			</div>
+
+			<div class="carte">
+				<span class="etiquette">Bibliographie & Preuves</span>
+				<h2>Vraies Références à citer (EBN) 📚</h2>
+				<p>Pour vos TFE (mémoires) ou pour comprendre d'où viennent vos cours, voici les références officielles qui
+					dictent les pratiques en psychiatrie :</p>
+
+				<div class="ref-box">
+					<strong>1. Le DSM-5-TR (American Psychiatric Association, 2022)</strong><br>
+					C'est la bible mondiale des diagnostics. C'est elle qui classe les troubles de la personnalité en 3 Clusters
+					(A, B, C) et qui définit les critères stricts de la dépression majeure (EDC).
+				</div>
+
+				<div class="ref-box">
+					<strong>2. Manuel de Psychiatrie (Guelfi & Rouillon, Elsevier Masson, 4e éd., 2021)</strong><br>
+					L'ouvrage de référence pour les médecins et IDE en France. Il détaille parfaitement la sémiologie classique,
+					les mécanismes de défense et la clinique de l'urgence.
+				</div>
+
+				<div class="ref-box">
+					<strong>3. Haute Autorité de Santé (HAS) - Crise Suicidaire</strong><br>
+					La HAS a émis les recommandations actuelles sur le repérage de la crise suicidaire. C'est elle qui rappelle le
+					dogme : <em>"Parler du suicide n'induit pas le passage à l'acte, cela permet au contraire de l'évaluer"</em>
+					(Numéro national : 3114).
+				</div>
+			</div>
+		</section>
+
+		<section id="quizz" style="display: none;">
+			<div class="carte">
+				<span class="etiquette" id="quiz-compteur">Question 1 / 10</span>
+				<h2 id="quiz-question">Chargement de la question...</h2>
+
+				<div class="quiz-container" id="quiz-options">
+				</div>
+
+				<div id="quiz-explication" class="quiz-explication">
+				</div>
+
+				<button id="btn-suivant" class="btn-suivant" onclick="questionSuivante()">Question Suivante ➔</button>
+
+				<div id="score-final">
+					🎉 Quiz terminé ! <br>
+					Votre score : <span id="score-valeur">0</span> / 10
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		// Navigation entre les onglets
+		function afficherSection(sectionId) {
+			document.getElementById('tips').style.display = 'none';
+			document.getElementById('quizz').style.display = 'none';
+			document.getElementById(sectionId).style.display = 'block';
+
+			document.getElementById('btn-tips').classList.remove('actif');
+			document.getElementById('btn-quizz').classList.remove('actif');
+			document.getElementById('btn-' + sectionId).classList.add('actif');
+		}
+
+		// ==========================================
+		// BATTERIE DE 10 QUESTIONS HAUT NIVEAU
+		// ==========================================
+		const questions = [
+			{
+				question: "Que mesure spécifiquement la dimension « Dangerosité » (D) dans l'outil d'évaluation RUD de la crise suicidaire ?",
+				options: [
+					"L'intensité de la douleur morale ressentie.",
+					"L'imminence du passage à l'acte dans les 48 heures.",
+					"Le niveau d'accessibilité et la létalité du moyen suicidaire envisagé.",
+					"La probabilité statistique d'une récidive à un an."
+				],
+				reponseIndex: 2,
+				explication: "Le RUD s'évalue en 3 temps : Risque (facteurs prédisposants), Urgence (imminence du scénario) et Dangerosité (l'arme/le toxique est-il mortel et à portée de main ?)."
+			},
+			{
+				question: "Face à une patiente anorexique présentant des crises de boulimie avec vomissements provoqués, quelle anomalie ionique sanguine engageant le pronostic vital (arrêt cardiaque) devez-vous redouter ?",
+				options: [
+					"L'hypernatrémie.",
+					"L'hypoglycémie.",
+					"L'hypercalcémie.",
+					"L'hypokaliémie."
+				],
+				reponseIndex: 3,
+				explication: "L'hypokaliémie (baisse du potassium sanguin) est la complication majeure des purges et vomissements. Le potassium est vital pour l'activité électrique du cœur."
+			},
+			{
+				question: "Dans le syndrome de désorganisation (schizophrénie), comment nomme-t-on le fait qu'un patient se mette à rire aux éclats de manière totalement inadaptée en racontant le décès de son père ?",
+				options: [
+					"La labilité émotionnelle maniaque.",
+					"La discordance idéo-affective.",
+					"L'apragmatisme moteur.",
+					"Le syndrome d'automatisme mental."
+				],
+				reponseIndex: 1,
+				explication: "La discordance signe la dissociation : c'est une rupture de l'harmonie entre l'idée (la mort, triste) et l'affect exprimé par le corps (le rire)."
+			},
+			{
+				question: "Lors d'un traitement par antidépresseurs d'un Épisode Dépressif Caractérisé, quel phénomène dangereux surveillez-vous particulièrement lors des 15 premiers jours ?",
+				options: [
+					"Le syndrome de Cotard.",
+					"La levée de l'inhibition motrice.",
+					"Le virage démentiel.",
+					"La dépendance physique immédiate."
+				],
+				reponseIndex: 1,
+				explication: "Les antidépresseurs restaurent l'énergie physique (action désinhibitrice) avant de soigner la tristesse. Le patient retrouve alors la force motrice de passer à l'acte suicidaire."
+			},
+			{
+				question: "Le syndrome d'hospitalisme (René Spitz) survient lors d'une carence affective totale en institution. Quelle est la phase terminale de ce syndrome ?",
+				options: [
+					"La phase de détresse avec cris et pleurs.",
+					"L'hyperactivité avec développement de fonctions exécutives.",
+					"La phase de détachement (dépression anaclitique) avec apathie et indifférence totale.",
+					"Le syndrome de Mallory-Weiss."
+				],
+				reponseIndex: 2,
+				explication: "C'est le stade ultime : le bébé s'éteint psychiquement. L'apathie est massive, le regard est vide, l'enfant refuse le contact et se laisse dépérir."
+			},
+			{
+				question: "Comment classe-t-on une personnalité caractérisée par le mépris et la transgression des droits d'autrui, de l'impulsivité et une absence d'empathie ?",
+				options: [
+					"Personnalité Schizoïde (Cluster A).",
+					"Personnalité Borderline (Cluster B).",
+					"Personnalité Évitante (Cluster C).",
+					"Personnalité Antisociale / Psychopathique (Cluster B)."
+				],
+				reponseIndex: 3,
+				explication: "La personnalité antisociale fait partie du Cluster B (personnalités impulsives/dramatiques). Elle est marquée par l'instabilité, la transgression des règles et l'absence de culpabilité."
+			},
+			{
+				question: "Aux urgences, un patient souffre de sueurs profuses, de tremblements, d'anxiété et rapporte voir des animaux terrifiants sur les murs. Son épouse signale qu'il n'a pas pu boire d'alcool depuis 48h. À quoi pensez-vous ?",
+				options: [
+					"Un trouble panique avec agoraphobie.",
+					"Un syndrome de sevrage évoluant vers un Delirium Tremens.",
+					"Une intoxication aiguë aux opiacés.",
+					"Une décompensation schizophrénique (syndrome positif)."
+				],
+				reponseIndex: 1,
+				explication: "L'arrêt brutal de l'alcool déclenche un sevrage. Les hallucinations visuelles (zoopsies), les tremblements et les sueurs signent l'urgence absolue : le Delirium Tremens."
+			},
+			{
+				question: "Une patiente refuse la chimiothérapie pour son cancer car elle est intimement persuadée, sans angoisse, que les médecins ont inversé ses résultats. Selon le cours, de quoi s'agit-il ?",
+				options: [
+					"D'un délire psychiatrique aigu.",
+					"D'un mécanisme de défense normal à type de Déni.",
+					"D'un mécanisme de déplacement.",
+					"D'un trouble somatoforme."
+				],
+				reponseIndex: 1,
+				explication: "Le déni est un mécanisme de défense inconscient et normal du \"Moi\" pour se protéger d'une réalité traumatique insupportable au moment de l'annonce."
+			},
+			{
+				question: "Quel soignant est habilité légalement à prescrire un traitement antidépresseur et à imposer un diagnostic psychiatrique ?",
+				options: [
+					"Le psychologue clinicien.",
+					"L'infirmier diplômé d'état en psychiatrie.",
+					"Le psychanalyste.",
+					"Le psychiatre."
+				],
+				reponseIndex: 3,
+				explication: "Le psychiatre est un médecin (10 ans d'études). C'est le seul parmi ces professionnels à posséder le droit de prescription médicale."
+			},
+			{
+				question: "Lors d'une prise en charge, un infirmier exaspéré par un patient agressif \"oublie\" volontairement de lui donner son traitement. Comment nomme-t-on ce mécanisme ?",
+				options: [
+					"Un transfert positif.",
+					"Une psychoéducation restrictive.",
+					"Une contre-attitude (contre-transfert) non maîtrisée.",
+					"La règle de neutralité bienveillante."
+				],
+				reponseIndex: 2,
+				explication: "La contre-attitude est la réaction inconsciente du soignant face au comportement du patient. Ne pas la maîtriser conduit à des actes manqués ou des punitions dissimulées."
+			}
+		];
+
+		let indexQuestionCourante = 0;
+		let score = 0;
+
+		// Initialisation du Quiz
+		function lancerQuiz() {
+			indexQuestionCourante = 0;
+			score = 0;
+			document.getElementById('score-final').style.display = 'none';
+			document.getElementById('btn-suivant').style.display = 'none';
+			document.getElementById('quiz-question').style.display = 'block';
+			document.getElementById('quiz-options').style.display = 'flex';
+			document.getElementById('quiz-compteur').style.display = 'inline-block';
+			afficherQuestion();
+		}
+
+		// Affichage de la question active
+		function afficherQuestion() {
+			const q = questions[indexQuestionCourante];
+
+			// Mise à jour de l'UI
+			document.getElementById('quiz-compteur').innerText = `Question ${indexQuestionCourante + 1} / ${questions.length}`;
+			document.getElementById('quiz-question').innerText = q.question;
+
+			const conteneurOptions = document.getElementById('quiz-options');
+			conteneurOptions.innerHTML = ''; // Vider les anciennes options
+			document.getElementById('quiz-explication').style.display = 'none';
+			document.getElementById('btn-suivant').style.display = 'none';
+
+			// Création des boutons de réponses
+			q.options.forEach((opt, index) => {
+				const btn = document.createElement('button');
+				btn.className = 'quiz-option';
+				btn.innerText = opt;
+				btn.onclick = () => verifierReponse(index, btn);
+				conteneurOptions.appendChild(btn);
+			});
+		}
+
+		// Vérification de la réponse cliquée
+		function verifierReponse(indexChoisi, boutonClique) {
+			const q = questions[indexQuestionCourante];
+			const boutons = document.querySelectorAll('.quiz-option');
+
+			// Désactiver tous les boutons
+			boutons.forEach(btn => btn.disabled = true);
+
+			// Analyser la réponse
+			if (indexChoisi === q.reponseIndex) {
+				boutonClique.classList.add('correct');
+				score++;
+			} else {
+				boutonClique.classList.add('incorrect');
+				// Montrer la bonne réponse en vert
+				boutons[q.reponseIndex].classList.add('correct');
+			}
+
+			// Afficher l'explication et le bouton suivant
+			const zoneExplication = document.getElementById('quiz-explication');
+			zoneExplication.innerHTML = `<strong>Rationnel clinique :</strong> ${q.explication}`;
+			zoneExplication.style.display = 'block';
+
+			document.getElementById('btn-suivant').style.display = 'block';
+		}
+
+		// Passage à la question suivante ou fin du quiz
+		function questionSuivante() {
+			indexQuestionCourante++;
+
+			if (indexQuestionCourante < questions.length) {
+				afficherQuestion();
+			} else {
+				terminerQuiz();
+			}
+		}
+
+		// Fin du Quiz
+		function terminerQuiz() {
+			document.getElementById('quiz-question').style.display = 'none';
+			document.getElementById('quiz-options').style.display = 'none';
+			document.getElementById('quiz-explication').style.display = 'none';
+			document.getElementById('btn-suivant').style.display = 'none';
+			document.getElementById('quiz-compteur').style.display = 'none';
+
+			const zoneScore = document.getElementById('score-final');
+			document.getElementById('score-valeur').innerText = score;
+			zoneScore.style.display = 'block';
+		}
+	</script>
+</body>
+
+</html>
